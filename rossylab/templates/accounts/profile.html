@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-user-circle"></i> Mon Profil
+        </h1>
+        <p class="page-subtitle">Gérez vos informations personnelles</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Informations du compte</h2>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Prénom</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nom</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nom d'utilisateur</label>
+                <input type="text" class="form-control" value="{{ user.username }}" disabled>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Rôle</label>
+                <input type="text" class="form-control" value="{{ user.get_role_display }}" disabled>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Liens rapides</h2>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% if user.role == 'MAMAN' %}
+            <a href="{% url 'mamans:profile' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+                <i class="fas fa-heart"></i> Mon profil médical
+            </a>
+            <a href="{% url 'consent:liste_consentements' %}" class="btn btn-secondary"
+                style="justify-content: flex-start;">
+                <i class="fas fa-file-signature"></i> Mes consentements
+            </a>
+            {% elif user.role == 'MEDECIN' %}
+            <a href="{% url 'medecins:profile' %}" class="btn btn-secondary" style="justify-content: flex-start;">
+                <i class="fas fa-stethoscope"></i> Mon profil professionnel
+            </a>
+            {% endif %}
+
+            <a href="{% url 'accounts:logout' %}" class="btn btn-danger" style="justify-content: flex-start;">
+                <i class="fas fa-sign-out-alt"></i> Se déconnecter
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

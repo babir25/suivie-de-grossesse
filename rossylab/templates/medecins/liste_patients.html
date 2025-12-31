@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Liste des Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-users" style="color: var(--accent);"></i> Mes Patients
+        </h1>
+        <p class="page-subtitle">{{ patients_stats|length }} patient{{ patients_stats|length|pluralize }} suivi{{
+            patients_stats|length|pluralize:"s" }}</p>
+    </div>
+    <a href="{% url 'medecins:ajouter_patient' %}" class="btn btn-primary">
+        <i class="fas fa-user-plus"></i> Ajouter un patient
+    </a>
+</div>
+
+{% if patients_stats %}
+<div style="display: grid; gap: 1.5rem;">
+    {% for item in patients_stats %}
+    <div class="card fade-in">
+        <div style="display: flex; align-items: center; gap: 1.5rem;">
+            <!-- Avatar -->
+            <div
+                style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), var(--primary)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700;">
+                {{ item.patient.user.first_name|slice:":1" }}{{ item.patient.user.last_name|slice:":1" }}
+            </div>
+
+            <!-- Infos principales -->
+            <div style="flex: 1;">
+                <h3 style="font-size: 1.25rem; margin-bottom: 0.25rem;">
+                    {{ item.patient.user.get_full_name }}
+                </h3>
+                <div style="display: flex; gap: 1.5rem; color: var(--text-secondary); font-size: 0.9rem;">
+                    {% if item.patient.age %}
+                    <span><i class="fas fa-birthday-cake"></i> {{ item.patient.age }} ans</span>
+                    {% endif %}
+                    <span><i class="fas fa-tint"></i> {{ item.patient.groupe_sanguin }}{{
+                        item.patient.get_rhesus_display }}</span>
+                    {% if item.grossesse %}
+                    <span><i class="fas fa-baby"></i> {{ item.grossesse.semaines_amenorrhee }} SA</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Stats rapides -->
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                {% if item.alertes_actives > 0 %}
+                <div
+                    style="text-align: center; padding: 0.75rem 1rem; background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-md);">
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--danger);">{{ item.alertes_actives }}
+                    </div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">Alertes</div>
+                </div>
+                {% endif %}
+
+                {% if item.dernier_suivi %}
+                <div style="text-align: center; padding: 0.75rem 1rem;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Dernier suivi</div>
+                    <div style="font-weight: 600;">{{ item.dernier_suivi.date_suivi|date:"d/m/Y" }}</div>
+                    <span
+                        class="badge badge-{% if item.dernier_suivi.niveau_risque == 'FAIBLE' %}success{% elif item.dernier_suivi.niveau_risque == 'MODERE' %}warning{% else %}danger{% endif %}"
+                        style="margin-top: 0.25rem;">
+                        {{ item.dernier_suivi.niveau_risque }}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions -->
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{% url 'medecins:detail_patient' item.patient.id %}" class="btn btn-primary">
+                    <i class="fas fa-eye"></i> Voir
+                </a>
+                <a href="{% url 'medecins:nouvelle_intervention_patient' item.patient.id %}"
+                    class="btn btn-secondary btn-sm">
+                    <i class="fas fa-plus"></i> Intervention
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-users-slash"></i>
+        <h3 style="margin-top: 1rem;">Aucun patient</h3>
+        <p>Vous ne suivez actuellement aucun patient.</p>
+        <a href="{% url 'medecins:ajouter_patient' %}" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-user-plus"></i> Ajouter un patient
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

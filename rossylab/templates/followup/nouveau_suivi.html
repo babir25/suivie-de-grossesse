@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouveau Suivi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-clipboard-list" style="color: var(--accent);"></i>
+            Nouveau Suivi Mensuel
+        </h1>
+        <p class="page-subtitle">Enregistrez vos données de santé pour un suivi optimal</p>
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="grid grid-2">
+        <!-- Colonne gauche -->
+        <div>
+            <!-- Mesures de base -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-weight" style="color: var(--primary-light);"></i> Mesures physiques
+                    </h3>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">{{ form.date_suivi.label }}</label>
+                    {{ form.date_suivi }}
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">{{ form.poids.label }}</label>
+                        {{ form.poids }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.taille.label }}</label>
+                        {{ form.taille }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tension artérielle -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-heartbeat" style="color: var(--danger);"></i> Tension artérielle
+                    </h3>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">{{ form.tension_systolique.label }}</label>
+                        {{ form.tension_systolique }}
+                        <small style="color: var(--text-muted);">Normal: 90-120 mmHg</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.tension_diastolique.label }}</label>
+                        {{ form.tension_diastolique }}
+                        <small style="color: var(--text-muted);">Normal: 60-80 mmHg</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glycémie et sang -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-tint" style="color: var(--secondary);"></i> Analyses sanguines
+                    </h3>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">{{ form.glycemie_jeune.label }}</label>
+                        {{ form.glycemie_jeune }}
+                        <small style="color: var(--text-muted);">Normal: 0.7-1.0 g/L</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.glycemie_post_prandiale.label }}</label>
+                        {{ form.glycemie_post_prandiale }}
+                        <small style="color: var(--text-muted);">Normal: < 1.4 g/L</small>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="form-group">
+                        <label class="form-label">{{ form.hemoglobine.label }}</label>
+                        {{ form.hemoglobine }}
+                        <small style="color: var(--text-muted);">Normal: 11-14 g/dL</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.proteinurie.label }}</label>
+                        {{ form.proteinurie }}
+                        <small style="color: var(--text-muted);">Normal: < 0.15 g/24h</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-check">
+                        {{ form.oedemes }}
+                        <span>{{ form.oedemes.label }}</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite -->
+        <div>
+            <!-- Échographie -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-baby" style="color: var(--accent);"></i> Échographie (si réalisée)
+                    </h3>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-check">
+                        {{ form.echographie_faite }}
+                        <span>{{ form.echographie_faite.label }}</span>
+                    </label>
+                </div>
+
+                <div id="echo-fields">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.crl.label }}</label>
+                            {{ form.crl }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.poids_fetal.label }}</label>
+                            {{ form.poids_fetal }}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.bpm_foetal.label }}</label>
+                            {{ form.bpm_foetal }}
+                            <small style="color: var(--text-muted);">Normal: 120-160 bpm</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.quantite_liquide_amniotique.label }}</label>
+                            {{ form.quantite_liquide_amniotique }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Symptômes -->
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-stethoscope" style="color: var(--warning);"></i> Symptômes
+                    </h3>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                    <label class="form-check">
+                        {{ form.douleur }}
+                        <span>{{ form.douleur.label }}</span>
+                    </label>
+                    <label class="form-check">
+                        {{ form.fatigue }}
+                        <span>{{ form.fatigue.label }}</span>
+                    </label>
+                    <label class="form-check">
+                        {{ form.nausees }}
+                        <span>{{ form.nausees.label }}</span>
+                    </label>
+                    <label class="form-check">
+                        {{ form.vomissements }}
+                        <span>{{ form.vomissements.label }}</span>
+                    </label>
+                    <label class="form-check">
+                        {{ form.maux_tete }}
+                        <span>{{ form.maux_tete.label }}</span>
+                    </label>
+                    <label class="form-check">
+                        {{ form.troubles_visuels }}
+                        <span>{{ form.troubles_visuels.label }}</span>
+                    </label>
+                    <label class="form-check" style="grid-column: span 2;">
+                        {{ form.saignements }}
+                        <span style="color: var(--danger);">{{ form.saignements.label }} ⚠️</span>
+                    </label>
+                    <label class="form-check" style="grid-column: span 2;">
+                        {{ form.contractions }}
+                        <span>{{ form.contractions.label }}</span>
+                    </label>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label class="form-label">{{ form.localisation_douleur.label }}</label>
+                    {{ form.localisation_douleur }}
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-pencil-alt"></i> Notes personnelles
+                    </h3>
+                </div>
+
+                <div class="form-group">
+                    {{ form.notes_maman }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if form.errors %}
+    <div class="alert alert-danger" style="margin-top: 1.5rem;">
+        <i class="fas fa-exclamation-circle"></i>
+        <div>
+            Veuillez corriger les erreurs dans le formulaire.
+            {% for field, errors in form.errors.items %}
+            <div>{{ field }}: {{ errors|join:", " }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Annuler
+        </a>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer le suivi
+        </button>
+    </div>
+</form>
+
+{% block extra_js %}
+<script>
+    // Afficher/masquer les champs d'échographie
+    const echoCheckbox = document.querySelector('[name="echographie_faite"]');
+    const echoFields = document.getElementById('echo-fields');
+
+    function toggleEchoFields() {
+        echoFields.style.display = echoCheckbox.checked ? 'block' : 'none';
+    }
+
+    echoCheckbox.addEventListener('change', toggleEchoFields);
+    toggleEchoFields();
+</script>
+{% endblock %}
+{% endblock %}

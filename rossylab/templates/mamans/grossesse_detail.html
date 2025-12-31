@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Ma Grossesse{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-baby-carriage" style="color: var(--secondary);"></i>
+            Ma Grossesse
+        </h1>
+        <p class="page-subtitle">Suivi de votre grossesse en cours</p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'followup:graphiques' %}" class="btn btn-secondary">
+            <i class="fas fa-chart-line"></i> Graphiques
+        </a>
+        <a href="{% url 'followup:nouveau_suivi' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouveau Suivi
+        </a>
+    </div>
+</div>
+
+<!-- Infos grossesse -->
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    <div class="stat-card fade-in">
+        <div class="stat-icon primary">
+            <i class="fas fa-calendar-week"></i>
+        </div>
+        <div class="stat-value">{{ grossesse.semaines_amenorrhee }}</div>
+        <div class="stat-label">Semaines d'aménorrhée</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon info">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div class="stat-value">{{ grossesse.trimestre }}</div>
+        <div class="stat-label">Trimestre</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon success">
+            <i class="fas fa-baby"></i>
+        </div>
+        <div class="stat-value">{{ grossesse.date_accouchement_prevue|date:"d/m" }}</div>
+        <div class="stat-label">Date prévue</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon secondary">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-value">{{ suivis|length }}</div>
+        <div class="stat-label">Suivis enregistrés</div>
+    </div>
+</div>
+
+<!-- Barre de progression -->
+<div class="card fade-in" style="margin-bottom: 2rem;">
+    <h3 style="margin-bottom: 1rem;">Progression de la grossesse</h3>
+    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+        <span>Début</span>
+        <span>{{ grossesse.semaines_amenorrhee }} / 40 semaines</span>
+        <span>Accouchement</span>
+    </div>
+    <div class="progress" style="height: 20px;">
+        <div class="progress-bar primary" style="width: {% widthratio grossesse.semaines_amenorrhee 40 100 %}%;"></div>
+    </div>
+    <div
+        style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+        <span>1er Trimestre (0-14 SA)</span>
+        <span>2ème Trimestre (15-28 SA)</span>
+        <span>3ème Trimestre (29-40 SA)</span>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Derniers suivis -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-history"></i> Derniers suivis
+            </h3>
+            <a href="{% url 'followup:historique_suivis' %}" class="btn btn-sm btn-secondary">
+                Voir tout
+            </a>
+        </div>
+
+        {% if suivis %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for suivi in suivis|slice:":5" %}
+            <a href="{% url 'followup:detail_suivi' suivi.id %}"
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); text-decoration: none; color: inherit; transition: all 0.3s ease;">
+                <div>
+                    <div style="font-weight: 500;">{{ suivi.date_suivi|date:"d F Y" }}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">
+                        {{ suivi.poids }} kg | {{ suivi.tension_systolique }}/{{ suivi.tension_diastolique }} mmHg
+                    </div>
+                </div>
+                <span
+                    class="badge badge-{% if suivi.niveau_risque == 'FAIBLE' %}success{% elif suivi.niveau_risque == 'MODERE' %}warning{% else %}danger{% endif %}">
+                    {{ suivi.niveau_risque }}
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <i class="fas fa-clipboard-list"></i>
+            <p>Aucun suivi enregistré</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Graphique d'évolution -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-chart-line"></i> Évolution du poids
+            </h3>
+        </div>
+
+        <canvas id="poidsChart" height="250"></canvas>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+    // Graphique d'évolution du poids
+    const ctx = document.getElementById('poidsChart').getContext('2d');
+
+    fetch('{% url "mamans:api_evolution" %}')
+        .then(response => response.json())
+        .then(data => {
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Poids (kg)',
+                        data: data.poids,
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#7c3aed',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#a0aec0'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            },
+                            ticks: {
+                                color: '#a0aec0'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ document.titre }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ document.titre }}</h1>
+        <p class="page-subtitle">Version {{ document.version }} ({{ document.date_effet|date:"d F Y" }})</p>
+    </div>
+    <a href="{% url 'consent:documents_legaux' %}" class="btn btn-secondary">
+        Retour
+    </a>
+</div>
+
+<div class="card">
+    <div style="padding: 1rem; line-height: 1.8; font-size: 1.05rem;">
+        {{ document.contenu|linebreaks }}
+    </div>
+</div>
+{% endblock %}

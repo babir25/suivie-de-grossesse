@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouveau Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Programmer un Rendez-vous</h1>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div style="color: var(--danger); font-size: 0.85rem;">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+    </form>
+</div>
+{% endblock %}

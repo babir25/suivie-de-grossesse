@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Traiter Alerte{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-user-md"></i> Traiter l'alerte
+        </h1>
+    </div>
+    <a href="{% url 'alerts:liste_alertes' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Annuler
+    </a>
+</div>
+
+<div class="grid grid-2">
+    <div>
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3 style="margin-bottom: 1rem;">Détails de l'alerte</h3>
+            <div
+                style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid {% if alerte.niveau == 'CRITIQUE' %}var(--danger){% elif alerte.niveau == 'URGENT' %}var(--warning){% else %}var(--info){% endif %};">
+                <div style="font-weight: 600; margin-bottom: 0.5rem;">{{ alerte.get_type_alerte_display }} - {{
+                    alerte.niveau }}</div>
+                <p>{{ alerte.message }}</p>
+                <div style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    {{ alerte.date_creation|date:"d/m/Y H:i" }} - Patient : {{ alerte.maman.user.get_full_name }}
+                </div>
+            </div>
+        </div>
+
+        {% if alerte.suivi %}
+        <div class="card">
+            <h3 style="margin-bottom: 1rem;">Données du suivi associé</h3>
+            <div class="grid grid-2">
+                <div>
+                    <small>Tension</small>
+                    <div>{{ alerte.suivi.tension_systolique }}/{{ alerte.suivi.tension_diastolique }}</div>
+                </div>
+                <div>
+                    <small>Glycémie</small>
+                    <div>{{ alerte.suivi.glycemie_jeune }}</div>
+                </div>
+                <div>
+                    <small>Poids</small>
+                    <div>{{ alerte.suivi.poids }}</div>
+                </div>
+                <div>
+                    <small>Risque</small>
+                    <div>{{ alerte.suivi.niveau_risque }}</div>
+                </div>
+            </div>
+            <div style="margin-top: 1rem;">
+                <a href="{% url 'followup:detail_suivi' alerte.suivi.id %}" target="_blank"
+                    class="btn btn-sm btn-secondary">
+                    <i class="fas fa-external-link-alt"></i> Voir suivi complet
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom: 1rem;">Traitement</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Notes de traitement / Recommandations</label>
+                <textarea name="notes" class="form-control" rows="6"
+                    placeholder="Décrivez les actions prises et les recommandations données à la patiente..."
+                    required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-check-circle"></i> Marquer comme traitée
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

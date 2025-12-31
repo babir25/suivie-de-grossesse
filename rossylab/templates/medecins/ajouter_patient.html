@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Ajouter Patient{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Ajouter un patient</h1>
+    <a href="{% url 'medecins:liste_patients' %}" class="btn btn-secondary">Retour</a>
+</div>
+
+<div class="card">
+    <div class="form-group">
+        <input type="text" id="searchPatient" class="form-control" placeholder="Rechercher par nom..."
+            onkeyup="filterPatients()">
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Âge</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="patientsTable">
+                {% for maman in patients_disponibles %}
+                <tr class="patient-row">
+                    <td>{{ maman.user.get_full_name }}</td>
+                    <td>{{ maman.age }} ans</td>
+                    <td>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="patient_id" value="{{ maman.id }}">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus"></i> Ajouter
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">Aucun patient disponible.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function filterPatients() {
+        var input, filter, table, tr, td, i, txtValue;
+        input = document.getElementById("searchPatient");
+        filter = input.value.toUpperCase();
+        table = document.getElementById("patientsTable");
+        tr = table.getElementsByTagName("tr");
+
+        for (i = 0; i < tr.length; i++) {
+            td = tr[i].getElementsByTagName("td")[0];
+            if (td) {
+                txtValue = td.textContent || td.innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    tr[i].style.display = "";
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail Patient{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-user-injured"></i> {{ maman.user.get_full_name }}
+        </h1>
+        <p class="page-subtitle">{{ maman.age }} ans • {{ maman.groupe_sanguin }} {{ maman.get_rhesus_display }}</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+
+        <a href="{% url 'medecins:nouvelle_intervention_patient' maman.id %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Intervention
+        </a>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    {% if grossesse %}
+    <div class="stat-card primary">
+        <div class="stat-value">{{ grossesse.semaines_amenorrhee }} SA</div>
+        <div class="stat-label">Terme : {{ grossesse.date_accouchement_prevue|date:"d/m" }}</div>
+    </div>
+    {% else %}
+    <div class="stat-card">
+        <div class="stat-value">-</div>
+        <div class="stat-label">Pas de grossesse active</div>
+    </div>
+    {% endif %}
+
+    <div class="stat-card">
+        <div class="stat-value">{{ suivis|length }}</div>
+        <div class="stat-label">Suivis réalisés</div>
+    </div>
+
+    <div class="stat-card {% if alertes|length > 0 %}danger{% endif %}">
+        <div class="stat-value">{{ alertes|length }}</div>
+        <div class="stat-label">Alertes récentes</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-value">{{ maman.imc|floatformat:1 }}</div>
+        <div class="stat-label">IMC</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Historique Suivis -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Derniers suivis</h3>
+        </div>
+        {% if suivis %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Tension</th>
+                        <th>Poids</th>
+                        <th>Risque</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for suivi in suivis %}
+                    <tr>
+                        <td>{{ suivi.date_suivi|date:"d/m" }}</td>
+                        <td>{{ suivi.tension_systolique }}/{{ suivi.tension_diastolique }}</td>
+                        <td>{{ suivi.poids }}</td>
+                        <td>
+                            <span
+                                class="badge badge-{% if suivi.niveau_risque == 'FAIBLE' %}success{% elif suivi.niveau_risque == 'MODERE' %}warning{% else %}danger{% endif %}">
+                                {{ suivi.niveau_risque }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'followup:detail_suivi' suivi.id %}" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top: 1rem; text-align: right;">
+            <button onclick="voirGraphiques()" class="btn btn-sm btn-secondary">
+                <i class="fas fa-chart-line"></i> Voir graphiques
+            </button>
+        </div>
+        {% else %}
+        <p class="text-muted">Aucun suivi enregistré.</p>
+        {% endif %}
+    </div>
+
+    <!-- Alertes et Interventions -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Alertes -->
+        <div class="card">
+            <h3 class="card-title" style="margin-bottom: 1rem; color: var(--warning);">
+                <i class="fas fa-exclamation-triangle"></i> Dernières alertes
+            </h3>
+            {% if alertes %}
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for alerte in alertes %}
+                <a href="{% url 'alerts:detail_alerte' alerte.id %}" style="text-decoration: none; color: inherit;">
+                    <div
+                        style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid {% if alerte.niveau == 'CRITIQUE' %}var(--danger){% else %}var(--warning){% endif %};">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <strong>{{ alerte.get_type_alerte_display }}</strong>
+                            <span style="font-size: 0.8rem; opacity: 0.8;">{{ alerte.date_creation|timesince }}</span>
+                        </div>
+                        <div
+                            style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            {{ alerte.message }}
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Aucune alerte récente.</p>
+            {% endif %}
+        </div>
+
+        <!-- Interventions -->
+        <div class="card">
+            <h3 class="card-title" style="margin-bottom: 1rem;">
+                <i class="fas fa-notes-medical"></i> Historique Interventions
+            </h3>
+            {% if interventions %}
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                {% for inter in interventions %}
+                <div style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <div style="font-weight: 500;">{{ inter.get_type_intervention_display }}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">
+                        {{ inter.date_intervention|date:"d/m/Y" }}
+                    </div>
+                    <div style="font-size: 0.9rem; margin-top: 0.25rem;">{{ inter.notes|truncatechars:50 }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted">Aucune intervention enregistrée.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3 class="card-title">Informations Médicales Générales</h3>
+    <div class="grid grid-3">
+        <div>
+            <strong>Antécédents médicaux</strong>
+            <p class="text-muted">{{ maman.antecedents_medicaux|default:"Aucun" }}</p>
+        </div>
+        <div>
+            <strong>Allergies</strong>
+            <p class="text-muted">{{ maman.allergies|default:"Aucune" }}</p>
+        </div>
+        <div>
+            <strong>Contact d'urgence</strong>
+            <p class="text-muted">
+                {{ maman.contact_urgence_nom }}<br>
+                {{ maman.contact_urgence_tel }}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour graphiques (simplifié) -->
+<div id="graphModal"
+    style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center;">
+    <div
+        style="background: var(--bg-card); padding: 2rem; border-radius: var(--radius-lg); width: 80%; max-width: 900px; height: 600px; position: relative;">
+        <button onclick="document.getElementById('graphModal').style.display='none'"
+            style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">&times;</button>
+        <h3>Évolution Graphique</h3>
+        <canvas id="patientChart"></canvas>
+    </div>
+</div>
+
+<script>
+    function voirGraphiques() {
+        document.getElementById('graphModal').style.display = 'flex';
+
+        const ctx = document.getElementById('patientChart').getContext('2d');
+        fetch('{% url "followup:api_graphiques" %}?patient_id={{ maman.id }}')
+            .then(r => r.json())
+            .then(data => {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Poids',
+                                data: data.poids,
+                                borderColor: '#7c3aed',
+                                tension: 0.4
+                            },
+                            {
+                                label: 'Tension Sys',
+                                data: data.tension_sys,
+                                borderColor: '#ef4444',
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            });
+    }
+</script>
+{% endblock %}

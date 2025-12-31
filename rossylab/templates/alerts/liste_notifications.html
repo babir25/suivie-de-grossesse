@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-bell"></i> Notifications
+        </h1>
+    </div>
+</div>
+
+<div class="card">
+    {% if notifications %}
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for notif in notifications %}
+        <div class="fade-in"
+            style="display: flex; gap: 1rem; padding: 1rem; background: {% if not notif.lue %}rgba(124, 58, 237, 0.1){% else %}var(--bg-tertiary){% endif %}; border-radius: var(--radius-md); border-left: 3px solid {% if not notif.lue %}var(--primary){% else %}var(--text-secondary){% endif %};">
+            <div style="font-size: 1.5rem; color: var(--primary-light);">
+                {% if notif.type_notification == 'ALERTE' %}
+                <i class="fas fa-exclamation-circle"></i>
+                {% elif notif.type_notification == 'MESSAGE' %}
+                <i class="fas fa-comment"></i>
+                {% elif notif.type_notification == 'RDV' %}
+                <i class="fas fa-calendar"></i>
+                {% else %}
+                <i class="fas fa-info-circle"></i>
+                {% endif %}
+            </div>
+            <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 1.05rem; margin-bottom: 0.25rem;">{{ notif.titre }}</div>
+                <p style="color: var(--text-secondary);">{{ notif.contenu }}</p>
+                <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted);">
+                    {{ notif.date_creation|timesince }} ago
+                </div>
+            </div>
+            {% if notif.alerte %}
+            <div style="align-self: center;">
+                <a href="{% url 'alerts:detail_alerte' notif.alerte.id %}" class="btn btn-sm btn-secondary">
+                    Voir
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-bell-slash"></i>
+        <p>Aucune notification</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

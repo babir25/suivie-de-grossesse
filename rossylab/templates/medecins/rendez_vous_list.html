@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Agenda Rendez-vous{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-calendar-alt"></i> Agenda</h1>
+    <a href="{% url 'medecins:creer_rdv' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau RDV
+    </a>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 class="card-title">Filtre par date</h3>
+        <form method="get" id="dateFilterForm">
+            <input type="date" name="date" class="form-control" value="{{ date_filter|default:today|date:'Y-m-d' }}"
+                onchange="document.getElementById('dateFilterForm').submit()">
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title">Liste du {{ date_filter|default:"jour" }}</h3>
+        {% if rendez_vous %}
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            {% for rdv in rendez_vous %}
+            <div
+                style="display: flex; gap: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
+                <div style="font-size: 1.2rem; font-weight: bold; color: var(--primary-light); min-width: 60px;">
+                    {{ rdv.date_heure|date:"H:i" }}
+                </div>
+                <div>
+                    <div style="font-weight: 600;">{{ rdv.maman.user.get_full_name }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">{{ rdv.get_type_rdv_display }} - {{
+                        rdv.get_statut_display }}</div>
+                    {% if rdv.notes %}
+                    <div style="margin-top: 0.5rem; font-size: 0.85rem; font-style: italic;">"{{ rdv.notes }}"</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Aucun rendez-vous pour cette date.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

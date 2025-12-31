@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Historique des suivis{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-history"></i> Historique des suivis
+        </h1>
+        <p class="page-subtitle">Tous vos suivis médicaux</p>
+    </div>
+    {% if user.role == 'MAMAN' %}
+    <a href="{% url 'followup:nouveau_suivi' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau suivi
+    </a>
+    {% endif %}
+</div>
+
+{% if suivis %}
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                {% if user.role == 'MEDECIN' %}
+                <th>Patient</th>
+                {% endif %}
+                <th>Poids</th>
+                <th>Tension</th>
+                <th>Glycémie</th>
+                <th>Hémoglobine</th>
+                <th>Risque</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for suivi in suivis %}
+            <tr class="fade-in">
+                <td>
+                    <strong>{{ suivi.date_suivi|date:"d/m/Y" }}</strong>
+                </td>
+                {% if user.role == 'MEDECIN' %}
+                <td>{{ suivi.maman.user.get_full_name }}</td>
+                {% endif %}
+                <td>{{ suivi.poids }} kg</td>
+                <td
+                    style="color: {% if suivi.tension_systolique >= 140 or suivi.tension_diastolique >= 90 %}var(--danger){% else %}inherit{% endif %};">
+                    {{ suivi.tension_systolique }}/{{ suivi.tension_diastolique }}
+                </td>
+                <td
+                    style="color: {% if suivi.glycemie_jeune > 1.05 %}var(--warning){% elif suivi.glycemie_jeune > 1.26 %}var(--danger){% else %}inherit{% endif %};">
+                    {{ suivi.glycemie_jeune }} g/L
+                </td>
+                <td
+                    style="color: {% if suivi.hemoglobine < 10 %}var(--danger){% elif suivi.hemoglobine < 11 %}var(--warning){% else %}inherit{% endif %};">
+                    {{ suivi.hemoglobine }} g/dL
+                </td>
+                <td>
+                    <span
+                        class="badge badge-{% if suivi.niveau_risque == 'FAIBLE' %}success{% elif suivi.niveau_risque == 'MODERE' %}warning{% elif suivi.niveau_risque == 'ELEVE' %}danger{% else %}danger{% endif %}">
+                        {{ suivi.niveau_risque }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'followup:detail_suivi' suivi.id %}" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3 style="margin-top: 1rem;">Aucun suivi</h3>
+        <p>Aucun suivi n'a été enregistré.</p>
+        {% if user.role == 'MAMAN' %}
+        <a href="{% url 'followup:nouveau_suivi' %}" class="btn btn-primary" style="margin-top: 1rem;">
+            <i class="fas fa-plus"></i> Premier suivi
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

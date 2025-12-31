@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil Professionnel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-user-md" style="color: var(--secondary);"></i>
+            Mon Profil
+        </h1>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Info Pro -->
+    <div class="card">
+        <h3 class="card-title">Informations Professionnelles</h3>
+        <div style="margin-top: 1rem; display: grid; gap: 1rem;">
+            <div class="stat-card">
+                <div class="stat-label">Spécialité</div>
+                <div class="stat-value" style="font-size: 1.2rem;">{{ medecin.specialite }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Numéro d'Ordre</div>
+                <div class="stat-value" style="font-size: 1.2rem;">{{ medecin.numero_ordre }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Téléphone Pro</div>
+                <div class="stat-value" style="font-size: 1.2rem;">{{ medecin.telephone_pro }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modification -->
+    <div class="card">
+        <h3 class="card-title">Mettre à jour</h3>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="alert alert-danger" style="margin-top: 0.5rem; padding: 0.5rem;">
+                    {{ field.errors }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

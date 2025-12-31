@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Détail Alerte{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-exclamation-circle"></i> Détail de l'alerte
+        </h1>
+        <p class="page-subtitle">Suivi du {{ alerte.date_creation|date:"d F Y à H:i" }}</p>
+    </div>
+    <a href="{% url 'alerts:liste_alertes' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour aux alertes
+    </a>
+</div>
+
+<div class="card"
+    style="border-left: 5px solid {% if alerte.niveau == 'CRITIQUE' %}var(--danger){% elif alerte.niveau == 'URGENT' %}var(--warning){% else %}var(--info){% endif %};">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+        <div>
+            <span
+                class="badge badge-{% if alerte.niveau == 'CRITIQUE' %}danger{% elif alerte.niveau == 'URGENT' %}warning{% else %}info{% endif %}"
+                style="font-size: 1rem;">
+                {{ alerte.niveau }}
+            </span>
+            <span class="badge badge-primary" style="font-size: 1rem; margin-left: 0.5rem;">
+                {{ alerte.get_type_alerte_display }}
+            </span>
+        </div>
+        <div>
+            {% if alerte.traitee %}
+            <span class="badge badge-success"><i class="fas fa-check"></i> Traitée</span>
+            {% else %}
+            <span class="badge badge-warning"><i class="fas fa-hourglass-half"></i> En attente</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <h3 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Message</h3>
+        <p style="font-size: 1.1rem; line-height: 1.6;">{{ alerte.message }}</p>
+    </div>
+
+    {% if alerte.suivi %}
+    <div style="margin-bottom: 2rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>Lié au suivi du {{ alerte.suivi.date_suivi|date:"d/m/Y" }}</strong>
+            </div>
+            <a href="{% url 'followup:detail_suivi' alerte.suivi.id %}" class="btn btn-sm btn-secondary">
+                <i class="fas fa-file-medical"></i> Voir le suivi
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if alerte.traitee and alerte.traitement_notes %}
+    <div
+        style="padding: 1.5rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius-md); border: 1px solid var(--success);">
+        <h3 style="color: var(--success); margin-bottom: 0.5rem;">
+            <i class="fas fa-user-md"></i> Traitement
+        </h3>
+        <p>{{ alerte.traitement_notes }}</p>
+        <div style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
+            Traité par <strong>{{ alerte.traitee_par.get_full_name }}</strong> le {{ alerte.date_traitement|date:"d/m/Y
+            à H:i" }}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.role == 'MEDECIN' and not alerte.traitee %}
+    <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <a href="{% url 'alerts:traiter_alerte' alerte.id %}" class="btn btn-primary">
+            <i class="fas fa-check"></i> Traiter cette alerte
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Consentements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-file-signature"></i> Consentements
+        </h1>
+        <p class="page-subtitle">Gestion de vos autorisations et documents légaux</p>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Consentements à signer -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title" style="color: var(--warning);">
+                <i class="fas fa-exclamation-circle"></i> À signer
+            </h3>
+        </div>
+
+        {% if types_manquants %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for type in types_manquants %}
+            <div
+                style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid var(--warning);">
+                <div style="font-weight: 600; font-size: 1.1rem;">{{ type.nom }}</div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin: 0.5rem 0;">{{ type.description }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    {% if type.obligatoire %}
+                    <span class="badge badge-danger">Obligatoire</span>
+                    {% else %}
+                    <span class="badge badge-info">Optionnel</span>
+                    {% endif %}
+                    <a href="{% url 'consent:voir_consentement' type.code %}" class="btn btn-sm btn-primary">
+                        Lire et signer
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <i class="fas fa-check-circle" style="color: var(--success); font-size: 2rem;"></i>
+            <p style="margin-top: 0.5rem;">Tous les documents sont signés</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Consentements signés -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title" style="color: var(--success);">
+                <i class="fas fa-check-double"></i> Signés / Historique
+            </h3>
+        </div>
+
+        {% if consentements %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for consent in consentements %}
+            <div
+                style="padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md); opacity: {% if consent.statut == 'REVOQUE' or consent.statut == 'EXPIRE' %}0.7{% else %}1{% endif %};">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <div style="font-weight: 600;">{{ consent.type_consentement.nom }}</div>
+                    <span
+                        class="badge badge-{% if consent.statut == 'SIGNE' %}success{% elif consent.statut == 'REVOQUE' %}danger{% else %}secondary{% endif %}">
+                        {{ consent.get_statut_display }}
+                    </span>
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                    <div>Signé le : {{ consent.date_signature|date:"d/m/Y à H:i" }}</div>
+                    <div
+                        style="font-family: monospace; font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">
+                        ID: {{ consent.identifiant }}
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+                    <a href="{% url 'consent:detail_consentement' consent.id %}" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-eye"></i> Voir
+                    </a>
+                    {% if consent.statut == 'SIGNE' %}
+                    <a href="{% url 'consent:revoquer_consentement' consent.id %}" class="btn btn-sm btn-danger">
+                        Révoquer
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <p>Aucun historique de consentement</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="{% url 'consent:documents_legaux' %}" style="color: var(--text-muted); text-decoration: none;">
+        <i class="fas fa-book"></i> Voir tous les documents légaux publics
+    </a>
+</div>
+{% endblock %}

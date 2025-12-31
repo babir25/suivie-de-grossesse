@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Nouvelle Intervention{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Enregistrer une Intervention</h1>
+</div>
+
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <small class="text-muted">{{ field.help_text }}</small>
+            {% endif %}
+            {% if field.errors %}
+            <div style="color: var(--danger); font-size: 0.85rem;">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Signer Consentement{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-pen-nib"></i> Signer le document
+        </h1>
+        <p class="page-subtitle">{{ type_consent.nom }} (v{{ type_consent.version }})</p>
+    </div>
+    <a href="{% url 'consent:liste_consentements' %}" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Annuler
+    </a>
+</div>
+
+<div class="grid grid-2">
+    <!-- Document Viewer -->
+    <div class="card" style="height: 70vh; display: flex; flex-direction: column;">
+        <div
+            style="padding: 1rem; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); font-weight: 600;">
+            Contenu Légal
+        </div>
+        <div
+            style="flex: 1; overflow-y: auto; padding: 1.5rem; font-family: 'Times New Roman', serif; font-size: 1.1rem; line-height: 1.8; color: #e2e8f0; background: rgba(0,0,0,0.2);">
+            {{ type_consent.contenu_legal|linebreaks }}
+        </div>
+    </div>
+
+    <!-- Action Panel -->
+    <div>
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Confirmation</h3>
+
+            {% if consentement_existant %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                Vous avez déjà signé ce document le {{ consentement_existant.date_signature|date:"d/m/Y" }}.
+            </div>
+            {% else %}
+            <p style="margin-bottom: 1.5rem;">
+                En signant ce document, vous acceptez les conditions décrites ci-contre.
+                Cette action sera enregistrée avec votre adresse IP et un horodatage certifié.
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div
+                    style="margin-bottom: 1.5rem; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <label class="form-check">
+                        <input type="checkbox" required class="form-check-input" style="width: 24px; height: 24px;">
+                        <span style="font-size: 1rem;">Je certifie avoir lu et compris ce document.</span>
+                    </label>
+                </div>
+
+                <div style="display: grid; gap: 1rem;">
+                    <button type="submit" name="action" value="signer" class="btn btn-primary" style="padding: 1rem;">
+                        <i class="fas fa-file-signature"></i> SIGNER LE DOCUMENT
+                    </button>
+
+                    {% if not type_consent.obligatoire %}
+                    <button type="submit" name="action" value="refuser" class="btn btn-secondary">
+                        Refuser
+                    </button>
+                    {% endif %}
+                </div>
+            </form>
+
+            <div style="margin-top: 1.5rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+                <i class="fas fa-lock"></i> Transaction sécurisée et auditée
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

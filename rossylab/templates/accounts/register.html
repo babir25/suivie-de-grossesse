@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 2rem 0;">
+    <div class="card" style="max-width: 550px; width: 100%;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-user-plus"
+                    style="background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            </div>
+            <h1 class="card-title" style="font-size: 1.75rem;">Créer un compte</h1>
+            <p style="color: var(--text-secondary); margin-top: 0.5rem;">Rejoignez RossyLab pour un suivi personnalisé
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Prénom</label>
+                    {{ form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nom</label>
+                    {{ form.last_name }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Nom d'utilisateur</label>
+                {{ form.username }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                {{ form.email }}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Vous êtes...</label>
+                {{ form.role }}
+            </div>
+
+            <div class="grid grid-2">
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    {{ form.password1 }}
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirmer</label>
+                    {{ form.password2 }}
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle"></i>
+                <div>
+                    {% for field in form %}
+                    {% for error in field.errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <i class="fas fa-user-plus"></i> Créer mon compte
+            </button>
+        </form>
+
+        <div
+            style="text-align: center; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+            <p style="color: var(--text-secondary);">
+                Déjà inscrit ?
+                <a href="{% url 'login' %}" style="color: var(--primary-light); text-decoration: none;">
+                    Connectez-vous
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

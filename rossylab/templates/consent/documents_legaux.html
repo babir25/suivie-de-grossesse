@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Documents Légaux{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-balance-scale"></i> Documents Légaux
+    </h1>
+</div>
+
+<div class="grid grid-2">
+    {% for doc in documents %}
+    <div class="card">
+        <h2 class="card-title">{{ doc.titre }}</h2>
+        <div style="margin: 0.5rem 0 1rem; color: var(--text-muted);">
+            Version {{ doc.version }} • Mis à jour le {{ doc.date_effet|date:"d/m/Y" }}
+        </div>
+        <a href="{% url 'consent:voir_document' doc.id %}" class="btn btn-secondary">
+            Lire le document
+        </a>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <p>Aucun document public disponible.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

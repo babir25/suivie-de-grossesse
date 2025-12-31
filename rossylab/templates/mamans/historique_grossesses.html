@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Historique Grossesses{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-history"></i> Historique des Grossesses</h1>
+</div>
+
+<div class="grid grid-2">
+    {% for g in grossesses %}
+    <div class="card" style="opacity: {% if g.statut == 'EN_COURS' %}1{% else %}0.8{% endif %};">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <h3>Grossesse #{{ forloop.revcounter }}</h3>
+            <span class="badge badge-{% if g.statut == 'EN_COURS' %}primary{% else %}secondary{% endif %}">
+                {{ g.get_statut_display }}
+            </span>
+        </div>
+
+        <div style="display: grid; gap: 0.5rem; color: var(--text-secondary);">
+            <div><strong>Début :</strong> {{ g.date_debut|date:"d F Y" }}</div>
+            <div><strong>Terme prévu :</strong> {{ g.date_accouchement_prevue|date:"d F Y" }}</div>
+            {% if g.date_fin_reelle %}
+            <div><strong>Fin réelle :</strong> {{ g.date_fin_reelle|date:"d F Y" }}</div>
+            {% endif %}
+        </div>
+
+        {% if g.statut == 'EN_COURS' %}
+        <div style="margin-top: 1rem;">
+            <a href="{% url 'mamans:grossesse_detail' %}" class="btn btn-sm btn-primary">Voir détails en cours</a>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <p>Aucune grossesse enregistrée.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

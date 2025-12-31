@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier Suivi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Modifier le suivi</h1>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <form method="post">
+        {% csrf_token %}
+        <!-- Réutilisation des champs du formulaire de base Django serait le plus simple ici, 
+             mais pour l'uniformité on pourrait styliser manuellement. 
+             Pour simplifier, on affiche le form as_p avec style CSS global -->
+
+        <div class="form-grid">
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: var(--danger);">{{ field.errors }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Enregistrer les modifications</button>
+    </form>
+</div>
+{% endblock %}

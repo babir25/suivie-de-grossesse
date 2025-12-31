@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Mon Tableau de Bord{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-baby" style="color: var(--secondary);"></i>
+            Bonjour, {{ user.first_name }} !
+        </h1>
+        <p class="page-subtitle">Votre espace de suivi de grossesse</p>
+    </div>
+    <a href="{% url 'followup:nouveau_suivi' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Suivi
+    </a>
+</div>
+
+<!-- Statistiques rapides -->
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    <div class="stat-card fade-in">
+        <div class="stat-icon primary">
+            <i class="fas fa-calendar-week"></i>
+        </div>
+        <div class="stat-value">
+            {% if grossesse %}
+            {{ grossesse.semaines_amenorrhee }}
+            {% else %}
+            --
+            {% endif %}
+        </div>
+        <div class="stat-label">Semaines d'aménorrhée</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+        <div class="stat-icon info">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-value">{{ suivis_recents|length }}</div>
+        <div class="stat-label">Suivis ce mois</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+        <div class="stat-icon warning">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="stat-value">{{ alertes_actives|length }}</div>
+        <div class="stat-label">Alertes actives</div>
+    </div>
+
+    <div class="stat-card fade-in" style="animation-delay: 0.3s;">
+        <div class="stat-icon success">
+            <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="stat-value">{{ rdv_prochains|length }}</div>
+        <div class="stat-label">RDV à venir</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- Grossesse en cours -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-baby-carriage"></i> Ma Grossesse
+            </h2>
+            {% if grossesse %}
+            <span
+                class="badge badge-{% if grossesse.trimestre == 1 %}info{% elif grossesse.trimestre == 2 %}warning{% else %}success{% endif %}">
+                {{ grossesse.trimestre }}ème trimestre
+            </span>
+            {% endif %}
+        </div>
+
+        {% if grossesse %}
+        <div style="text-align: center; padding: 1rem 0;">
+            
+            <div style="font-size: 2.5rem; font-weight: 700; font-family: 'Outfit', sans-serif;">
+                {{ grossesse.semaines_amenorrhee }} <span
+                    style="font-size: 1rem; color: var(--text-secondary);">semaines</span>
+            </div>
+            <div style="color: var(--text-secondary); margin-top: 0.5rem;">
+                Date prévue : <strong>{{ grossesse.date_accouchement_prevue|date:"d F Y" }}</strong>
+            </div>
+        </div>
+
+        <!-- Barre de progression -->
+        <div style="margin-top: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Progression</span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary);">
+                    {% widthratio grossesse.semaines_amenorrhee 40 100 %}%
+                </span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar primary"
+                    style="width: {% widthratio grossesse.semaines_amenorrhee 40 100 %}%;"></div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="{% url 'mamans:grossesse_detail' %}" class="btn btn-secondary">
+                <i class="fas fa-chart-line"></i> Voir les détails
+            </a>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-baby"></i>
+            <p>Aucune grossesse déclarée</p>
+            <a href="{% url 'mamans:nouvelle_grossesse' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                <i class="fas fa-plus"></i> Déclarer ma grossesse
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Dernier suivi -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-heartbeat"></i> Dernier Suivi
+            </h2>
+            {% if suivis_recents %}
+            <a href="{% url 'followup:historique_suivis' %}" class="btn btn-sm btn-secondary">
+                Voir tout
+            </a>
+            {% endif %}
+        </div>
+
+        {% if suivis_recents %}
+        {% with suivi=suivis_recents.0 %}
+        <div style="display: grid; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color);">
+                <span style="color: var(--text-secondary);">{{ suivi.date_suivi|date:"d F Y" }}</span>
+                <span
+                    class="badge badge-{% if suivi.niveau_risque == 'FAIBLE' %}success{% elif suivi.niveau_risque == 'MODERE' %}warning{% elif suivi.niveau_risque == 'ELEVE' %}danger{% else %}danger{% endif %}">
+                    Risque {{ suivi.niveau_risque|lower }}
+                </span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Poids</span>
+                    <div style="font-size: 1.25rem; font-weight: 600;">{{ suivi.poids }} kg</div>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">IMC</span>
+                    <div style="font-size: 1.25rem; font-weight: 600;">{{ suivi.imc|floatformat:1 }}</div>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Tension</span>
+                    <div style="font-size: 1.25rem; font-weight: 600;">{{ suivi.tension_systolique }}/{{
+                        suivi.tension_diastolique }}</div>
+                </div>
+                <div>
+                    <span style="color: var(--text-muted); font-size: 0.85rem;">Glycémie</span>
+                    <div style="font-size: 1.25rem; font-weight: 600;">{{ suivi.glycemie_jeune }} g/L</div>
+                </div>
+            </div>
+
+            <a href="{% url 'followup:detail_suivi' suivi.id %}" class="btn btn-secondary" style="margin-top: 0.5rem;">
+                <i class="fas fa-eye"></i> Détails complets
+            </a>
+        </div>
+        {% endwith %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-clipboard"></i>
+            <p>Aucun suivi enregistré</p>
+            <a href="{% url 'followup:nouveau_suivi' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                <i class="fas fa-plus"></i> Premier suivi
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Alertes et RDV -->
+<div class="grid grid-2" style="margin-top: 1.5rem;">
+    <!-- Alertes -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i> Alertes
+            </h2>
+            <a href="{% url 'alerts:liste_alertes' %}" class="btn btn-sm btn-secondary">
+                Voir tout
+            </a>
+        </div>
+
+        {% if alertes_actives %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for alerte in alertes_actives|slice:":3" %}
+            <div
+                style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md); border-left: 3px solid {% if alerte.niveau == 'CRITIQUE' %}var(--danger){% elif alerte.niveau == 'URGENT' %}var(--warning){% else %}var(--info){% endif %};">
+                <i class="fas fa-{% if alerte.niveau == 'CRITIQUE' %}exclamation-circle{% elif alerte.niveau == 'URGENT' %}exclamation-triangle{% else %}info-circle{% endif %}"
+                    style="color: {% if alerte.niveau == 'CRITIQUE' %}var(--danger){% elif alerte.niveau == 'URGENT' %}var(--warning){% else %}var(--info){% endif %}; font-size: 1.25rem;"></i>
+                <div style="flex: 1;">
+                    <div style="font-size: 0.9rem;">{{ alerte.message|truncatechars:60 }}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ alerte.date_creation|timesince }} ago
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <i class="fas fa-check-circle" style="color: var(--success); font-size: 2rem;"></i>
+            <p style="margin-top: 0.5rem;">Aucune alerte active</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Prochains RDV -->
+    <div class="card fade-in" style="animation-delay: 0.1s;">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-calendar-alt" style="color: var(--accent);"></i> Prochains RDV
+            </h2>
+        </div>
+
+        {% if rdv_prochains %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for rdv in rdv_prochains %}
+            <div
+                style="display: flex; align-items: center; gap: 1rem; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <div
+                    style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                    <span style="font-size: 0.7rem; opacity: 0.8;">{{ rdv.date_heure|date:"M" }}</span>
+                    <span style="font-size: 1.1rem; font-weight: 700;">{{ rdv.date_heure|date:"d" }}</span>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-weight: 500;">{{ rdv.motif }}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">
+                        {{ rdv.date_heure|date:"H:i" }} - Dr. {{ rdv.medecin.user.last_name }}
+                    </div>
+                </div>
+                <span class="badge badge-{% if rdv.statut == 'CONFIRME' %}success{% else %}info{% endif %}">
+                    {{ rdv.get_statut_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding: 2rem;">
+            <i class="fas fa-calendar" style="font-size: 2rem;"></i>
+            <p style="margin-top: 0.5rem;">Aucun rendez-vous prévu</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

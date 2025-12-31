@@ -1,0 +1,311 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Détail du Suivi{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-clipboard-check"></i> Suivi du {{ suivi.date_suivi|date:"d F Y" }}
+        </h1>
+        <p class="page-subtitle">Patient : {{ suivi.maman.user.get_full_name }}</p>
+    </div>
+    <a href="{% url 'followup:historique_suivis' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<!-- Alerte niveau de risque -->
+{% if suivi.niveau_risque != 'FAIBLE' %}
+<div
+    class="alert alert-{% if suivi.niveau_risque == 'CRITIQUE' %}danger{% elif suivi.niveau_risque == 'ELEVE' %}danger{% else %}warning{% endif %}">
+    <i class="fas fa-exclamation-triangle"></i>
+    <div>
+        <strong>Niveau de risque : {{ suivi.niveau_risque }}</strong>
+        <ul style="margin: 0.5rem 0 0 1rem;">
+            {% for detail in details_risque %}
+            <li>{{ detail }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<div class="grid grid-3">
+    <!-- Score de risque -->
+    <div class="card" style="text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">SCORE DE RISQUE</h3>
+        <div
+            style="font-size: 4rem; font-weight: 700; font-family: 'Outfit', sans-serif; 
+                    color: {% if suivi.niveau_risque == 'FAIBLE' %}var(--success){% elif suivi.niveau_risque == 'MODERE' %}var(--warning){% elif suivi.niveau_risque == 'ELEVE' %}#fb923c{% else %}var(--danger){% endif %};">
+            {{ suivi.score_risque|floatformat:0 }}
+        </div>
+        <span
+            class="badge badge-{% if suivi.niveau_risque == 'FAIBLE' %}success{% elif suivi.niveau_risque == 'MODERE' %}warning{% else %}danger{% endif %}"
+            style="font-size: 1rem; padding: 0.5rem 1rem;">
+            {{ suivi.niveau_risque }}
+        </span>
+    </div>
+
+    <!-- IMC -->
+    <div class="card" style="text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">IMC</h3>
+        <div style="font-size: 4rem; font-weight: 700; font-family: 'Outfit', sans-serif; color: var(--primary-light);">
+            {{ suivi.imc|floatformat:1 }}
+        </div>
+        <span style="color: var(--text-secondary);">{{ suivi.poids }} kg / {{ suivi.taille }} cm</span>
+    </div>
+
+    <!-- Tension -->
+    <div class="card" style="text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">TENSION ARTÉRIELLE</h3>
+        <div
+            style="font-size: 3rem; font-weight: 700; font-family: 'Outfit', sans-serif; 
+                    color: {% if suivi.tension_systolique >= 140 or suivi.tension_diastolique >= 90 %}var(--danger){% else %}var(--success){% endif %};">
+            {{ suivi.tension_systolique }}/{{ suivi.tension_diastolique }}
+        </div>
+        <span style="color: var(--text-secondary);">mmHg</span>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top: 1.5rem;">
+    <!-- Données sanguines -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-tint" style="color: var(--secondary);"></i> Analyses sanguines
+            </h3>
+        </div>
+
+        <div style="display: grid; gap: 1rem;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <span>Glycémie à jeun</span>
+                <span
+                    style="font-weight: 600; color: {% if suivi.glycemie_jeune > 1.05 %}var(--warning){% elif suivi.glycemie_jeune > 1.26 %}var(--danger){% else %}var(--success){% endif %};">
+                    {{ suivi.glycemie_jeune }} g/L
+                </span>
+            </div>
+
+            {% if suivi.glycemie_post_prandiale %}
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <span>Glycémie post-prandiale</span>
+                <span
+                    style="font-weight: 600; color: {% if suivi.glycemie_post_prandiale > 1.4 %}var(--danger){% else %}var(--success){% endif %};">
+                    {{ suivi.glycemie_post_prandiale }} g/L
+                </span>
+            </div>
+            {% endif %}
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <span>Hémoglobine</span>
+                <span
+                    style="font-weight: 600; color: {% if suivi.hemoglobine < 10 %}var(--danger){% elif suivi.hemoglobine < 11 %}var(--warning){% else %}var(--success){% endif %};">
+                    {{ suivi.hemoglobine }} g/dL
+                    {% if suivi.hemoglobine < 11 %}<i class="fas fa-exclamation-triangle" style="margin-left: 0.5rem;">
+                        </i>{% endif %}
+                </span>
+            </div>
+
+            {% if suivi.proteinurie %}
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <span>Protéinurie</span>
+                <span
+                    style="font-weight: 600; color: {% if suivi.proteinurie >= 0.3 %}var(--danger){% else %}var(--success){% endif %};">
+                    {{ suivi.proteinurie }} g/24h
+                </span>
+            </div>
+            {% endif %}
+
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                <span>Œdèmes</span>
+                <span
+                    style="font-weight: 600; color: {% if suivi.oedemes %}var(--warning){% else %}var(--success){% endif %};">
+                    {% if suivi.oedemes %}<i class="fas fa-check"></i> Oui{% else %}<i class="fas fa-times"></i> Non{%
+                    endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Symptômes -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-stethoscope" style="color: var(--warning);"></i> Symptômes
+            </h3>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+            {% if suivi.douleur %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-times-circle"></i>
+                Douleur</span>
+            {% endif %}
+            {% if suivi.fatigue %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-bed"></i> Fatigue</span>
+            {% endif %}
+            {% if suivi.nausees %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-dizzy"></i> Nausées</span>
+            {% endif %}
+            {% if suivi.vomissements %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-head-side-virus"></i>
+                Vomissements</span>
+            {% endif %}
+            {% if suivi.maux_tete %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-head-side"></i> Maux de
+                tête</span>
+            {% endif %}
+            {% if suivi.troubles_visuels %}
+            <span class="badge badge-danger" style="padding: 0.5rem 1rem;"><i class="fas fa-eye"></i> Troubles
+                visuels</span>
+            {% endif %}
+            {% if suivi.saignements %}
+            <span class="badge badge-danger" style="padding: 0.5rem 1rem;"><i class="fas fa-exclamation-circle"></i>
+                Saignements</span>
+            {% endif %}
+            {% if suivi.contractions %}
+            <span class="badge badge-warning" style="padding: 0.5rem 1rem;"><i class="fas fa-baby"></i>
+                Contractions</span>
+            {% endif %}
+        </div>
+
+        {% if suivi.localisation_douleur %}
+        <div
+            style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <strong>Localisation de la douleur :</strong> {{ suivi.localisation_douleur }}
+        </div>
+        {% endif %}
+
+        {% if not suivi.douleur and not suivi.fatigue and not suivi.nausees and not suivi.vomissements and not
+        suivi.maux_tete and not suivi.troubles_visuels and not suivi.saignements and not suivi.contractions %}
+        <div class="empty-state" style="padding: 1.5rem;">
+            <i class="fas fa-check-circle" style="color: var(--success); font-size: 2rem;"></i>
+            <p style="margin-top: 0.5rem;">Aucun symptôme signalé</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Échographie -->
+{% if suivi.echographie_faite %}
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-baby" style="color: var(--accent);"></i> Données d'échographie
+        </h3>
+    </div>
+
+    <div class="grid grid-4">
+        {% if suivi.crl %}
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">CRL</div>
+            <div style="font-size: 1.5rem; font-weight: 600;">{{ suivi.crl }} mm</div>
+        </div>
+        {% endif %}
+
+        {% if suivi.poids_fetal %}
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Poids fœtal</div>
+            <div style="font-size: 1.5rem; font-weight: 600;">{{ suivi.poids_fetal }} g</div>
+        </div>
+        {% endif %}
+
+        {% if suivi.bpm_foetal %}
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Rythme cardiaque</div>
+            <div
+                style="font-size: 1.5rem; font-weight: 600; color: {% if suivi.bpm_foetal < 120 or suivi.bpm_foetal > 160 %}var(--warning){% else %}var(--success){% endif %};">
+                {{ suivi.bpm_foetal }} bpm
+            </div>
+        </div>
+        {% endif %}
+
+        {% if suivi.quantite_liquide_amniotique %}
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Liquide amniotique</div>
+            <div style="font-size: 1.25rem; font-weight: 600;">{{ suivi.get_quantite_liquide_amniotique_display }}</div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Notes -->
+{% if suivi.notes_maman or suivi.notes_medecin %}
+<div class="grid grid-2" style="margin-top: 1.5rem;">
+    {% if suivi.notes_maman %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user"></i> Notes de la maman</h3>
+        </div>
+        <p>{{ suivi.notes_maman }}</p>
+    </div>
+    {% endif %}
+
+    {% if suivi.notes_medecin %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-user-md"></i> Notes du médecin</h3>
+        </div>
+        <p>{{ suivi.notes_medecin }}</p>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Comparaison avec suivi précédent -->
+{% if comparaison %}
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-chart-line"></i> Évolution depuis le dernier suivi
+        </h3>
+        <span style="color: var(--text-muted);">{{ suivi_precedent.date_suivi|date:"d/m/Y" }}</span>
+    </div>
+
+    <div class="grid grid-4">
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Poids</div>
+            <div
+                style="font-size: 1.25rem; font-weight: 600; color: {% if comparaison.poids_diff > 2 %}var(--warning){% elif comparaison.poids_diff < -1 %}var(--danger){% else %}var(--success){% endif %};">
+                {% if comparaison.poids_diff > 0 %}+{% endif %}{{ comparaison.poids_diff }} kg
+            </div>
+        </div>
+
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Tension (sys)</div>
+            <div style="font-size: 1.25rem; font-weight: 600;">
+                {% if comparaison.tension_sys_diff > 0 %}+{% endif %}{{ comparaison.tension_sys_diff }} mmHg
+            </div>
+        </div>
+
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Glycémie</div>
+            <div style="font-size: 1.25rem; font-weight: 600;">
+                {% if comparaison.glycemie_diff > 0 %}+{% endif %}{{ comparaison.glycemie_diff }} g/L
+            </div>
+        </div>
+
+        <div
+            style="text-align: center; padding: 1rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Hémoglobine</div>
+            <div style="font-size: 1.25rem; font-weight: 600;">
+                {% if comparaison.hemoglobine_diff > 0 %}+{% endif %}{{ comparaison.hemoglobine_diff }} g/dL
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

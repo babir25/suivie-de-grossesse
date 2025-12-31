@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Graphiques{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Évolution de la santé</h1>
+    <a href="{% url 'mamans:grossesse_detail' %}" class="btn btn-secondary">Retour</a>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3>Poids (kg)</h3>
+        <canvas id="weightChart"></canvas>
+    </div>
+    <div class="card">
+        <h3>Tension Artérielle</h3>
+        <canvas id="tensionChart"></canvas>
+    </div>
+    <div class="card">
+        <h3>Glycémie à jeun</h3>
+        <canvas id="glycemieChart"></canvas>
+    </div>
+    <div class="card">
+        <h3>Score de Risque</h3>
+        <canvas id="riskChart"></canvas>
+    </div>
+</div>
+
+<script>
+    fetch('{% url "mamans:api_evolution" %}')
+        .then(response => response.json())
+        .then(data => {
+            // Config commune
+            const commonOptions = {
+                responsive: true,
+                interaction: { mode: 'index', intersect: false },
+            };
+
+            // Poids
+            new Chart(document.getElementById('weightChart'), {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Poids',
+                        data: data.poids,
+                        borderColor: '#8b5cf6',
+                        tension: 0.3
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // Tension
+            new Chart(document.getElementById('tensionChart'), {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        { label: 'Systolique', data: data.tension_sys, borderColor: '#ef4444' },
+                        { label: 'Diastolique', data: data.tension_dia, borderColor: '#3b82f6' }
+                    ]
+                },
+                options: commonOptions
+            });
+
+            // Glycémie
+            new Chart(document.getElementById('glycemieChart'), {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Glycémie (g/L)',
+                        data: data.glycemie,
+                        borderColor: '#10b981',
+                        tension: 0.3
+                    }]
+                },
+                options: commonOptions
+            });
+
+            // Score Risque
+            new Chart(document.getElementById('riskChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Score',
+                        data: data.score_risque,
+                        backgroundColor: '#f59e0b',
+                    }]
+                },
+                options: commonOptions
+            });
+        });
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Statistiques Cabinet{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title"><i class="fas fa-chart-pie"></i> Statistiques du Cabinet</h1>
+</div>
+
+<div class="grid grid-4" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-value">{{ stats.total_patients }}</div>
+        <div class="stat-label">Total Patients</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="stat-value">{{ stats.alertes_non_traitees }}</div>
+        <div class="stat-label">Alertes actives</div>
+    </div>
+    <div class="stat-card primary">
+        <div class="stat-value">{{ stats.rdv_semaine }}</div>
+        <div class="stat-label">RDV cette semaine</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-value">{{ stats.interventions_mois }}</div>
+        <div class="stat-label">Interventions (30j)</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 class="card-title">Répartition des Alertes</h3>
+        <canvas id="alertChart" height="250"></canvas>
+    </div>
+
+    <div class="card">
+        <h3 class="card-title" style="color: var(--danger);">Patients à Risque (Élevé/Critique)</h3>
+        {% if patients_risque %}
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;">
+            {% for maman in patients_risque %}
+            <a href="{% url 'medecins:detail_patient' maman.id %}"
+                style="display: flex; justify-content: space-between; padding: 0.75rem; background: rgba(239, 68, 68, 0.1); border-radius: var(--radius-md); text-decoration: none; color: inherit;">
+                <strong>{{ maman.user.get_full_name }}</strong>
+                <span>{{ maman.age }} ans</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>Aucun patient à risque élevé détecté.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    const alertData = {{ alertes_par_niveau| safe }};
+    const labels = alertData.map(d => d.niveau);
+    const counts = alertData.map(d => d.count);
+
+    const ctx = document.getElementById('alertChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: counts,
+                backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+</script>
+{% endblock %}
